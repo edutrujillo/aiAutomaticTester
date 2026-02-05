@@ -1,0 +1,9 @@
+# Environment variables
+env/.env
+.venv
+# Generated selenium tests
+generated/
+
+# Python
+__pycache__/
+*.pyc
