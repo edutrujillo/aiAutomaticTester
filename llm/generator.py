@@ -1,10 +1,11 @@
 import json
 import os
+import subprocess
 import urllib.request
 
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "mistral"
+OLLAMA_MODEL = "qwen2.5:7b"
 ENV_FILE = os.path.join("env", ".env")
 
 
@@ -13,6 +14,10 @@ def _call_ollama(prompt: str) -> str:
         "model": OLLAMA_MODEL,
         "prompt": prompt,
         "stream": False,
+        "options": {
+            "temperature": 0.1,
+            "top_p": 0.9
+        }   
     }
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
@@ -48,6 +53,7 @@ def _replace_placeholders(code: str, env_values: dict) -> str:
     return code
 
 
+
 def _clear_generated():
     if os.path.isdir("generated"):
         for name in os.listdir("generated"):
@@ -67,38 +73,52 @@ def generate():
             feature_text = f.read()
 
         prompt = (
-            "You are an expert QA automation engineer. "
-            "Convert the following Gherkin feature into a runnable Python Selenium 4 test.\n\n"
+            "You are an expert QA automation engineer specialized in Salesforce Lightning UI automation. "
+            "Generate a runnable standalone Python Selenium 4 script from the following Gherkin.\n\n"
 
-            "Strict rules:\n"
-            "- Use Selenium 4 syntax ONLY\n"
-            "- NEVER use deprecated methods such as find_element_by_*\n"
-            "- Always use driver.find_element(By.<TYPE>, value)\n"
-            "- Always import: from selenium.webdriver.common.by import By\n"
-            "- Use headless Chrome\n"
-            "- Set window size to 1920x1080\n"
-            "- Take screenshots using driver.save_screenshot(...)\n"
-            "- DO NOT use PIL, Pillow, or Image\n"
-            "- DO NOT add extra dependencies\n"
-            "- If any step fails, take a screenshot before raising the error\n"
-            "- Output ONLY valid Python code\n"
-            "- No explanations, no comments, no markdown\n\n"
+            "Requirements:\n"
+            "- Use Selenium 4 only\n"
+            "- Use WebDriverWait with expected_conditions\n"
+            "- Use locator tuples (By.TYPE, 'value')\n"
+            "- Do NOT use deprecated methods\n"
+            "- Do NOT create helper wrapper functions\n"
+            "- Use JavaScript click if normal click fails\n\n"
 
-            "Salesforce login page specifics:\n"
-            "- Username field: id='username'\n"
-            "- Password field: id='password'\n"
-            "- Login button: id='Login'\n"
-            "- Do NOT use data-testid selectors\n"
-            "- Prefer By.ID selectors\n\n"
-
-            "Environment variables:\n"
-            "- Use placeholders {{ENV:SALESFORCE_USERNAME}}, {{ENV:SALESFORCE_PASSWORD}}, "
-            "{{ENV:SALESFORCE_LOGIN_URL}}, {{ENV:BROWSER}}\n"
+            "Environment:\n"
+            "- Use load_dotenv('env/.env')\n"
+            "- Read LOGIN_URL from environment\n"
             "- Never hardcode credentials or URLs\n\n"
+
+            "Browser:\n"
+            "- Use Chrome\n"
+            "- Add '--headless=new' and '--window-size=1920,1080'\n"
+            "- Disable notifications using:\n"
+            "  prefs = {'profile.default_content_setting_values.notifications': 2}\n"
+            "  options.add_experimental_option('prefs', prefs)\n\n"
+
+            "Lightning behavior:\n"
+            "- Wait for Lightning navigation to load\n"
+            "- Navigation tabs use one-app-nav-bar-item-root and data-id\n"
+            "- List View requires clicking selector button then selecting option by visible text\n"
+            "- After selecting list view, wait for table and select record using //table//a[normalize-space()='value']\n"
+            "- data-id values are case-sensitive and must match exactly (e.g., 'Account')\n"
+            "- When selecting navigation tabs, click the <a> inside one-app-nav-bar-item-root\n\n"
+
+
+            "Execution:\n"
+            "- Include main() function\n"
+            "- Include if __name__ == '__main__': main()\n"
+            "- Exit 0 on success and 1 on failure\n"
+            "- Take screenshot on failure and final screenshot\n"
+            "- Output ONLY Python code\n\n"
 
             "Gherkin:\n"
             f"{feature_text}\n"
         )
+
+
+
+
         code = _clean_code(_call_ollama(prompt))
         code = _replace_placeholders(code, env_values)
         results[path] = code
