@@ -1,68 +1,47 @@
 import json
 import urllib.request
 
+
+def _load_library_readme() -> str:
+    try:
+        with open("runner/README.md", "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return ""
+
 OLLAMA_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "qwen2.5:7b"  # o mixtral
 
 PROMPT_TEMPLATE = """
-You are an expert QA automation engineer specialized in Salesforce Lightning UI.
-
 Convert the following Gherkin into the body of this function:
 
 def flow(driver, wait):
 
-Strict Rules:
-
-- Use Selenium 4 syntax only.
-- Use ONLY these locator types:
-    By.XPATH
-    By.CSS_SELECTOR
-    By.ID
-- To select list view options use:
-    (By.XPATH, "//span[normalize-space()='LIST_NAME']")
-- Never invent new By constants.
-- Never use By.TYPE.
-- Never use time.sleep.
-- Never create helper functions.
-- Do NOT generate driver setup.
-- Do NOT generate imports.
-- Do NOT generate main().
-- Do NOT redefine the function.
-- Do NOT write: def flow(...)
+Rules:
 - Output ONLY valid Python code.
 - Generate ONLY the statements that go inside the function.
-- No markdown.
-- No explanations.
-- No comments.
+- The very first character of the response must be Python code.
+- No markdown, no explanations, no comments, no extra text.
+- Do NOT include code fences or language tags.
+- Use ONLY the helper functions from runner.sf_lib.
+- Do NOT inline Selenium logic; use the library calls.
+- The first line of the flow MUST be:
+  wait_for_main_page(driver, wait)
+- Map each step "I take a full page screenshot" to one line:
+  screenshot_complete(driver)
 
-Interaction Rules:
+Available functions and signatures:
+- wait_for_main_page(driver, wait)
+- select_main_tab(driver, wait, tab_name)
+- wait_for_object_record_list(driver, wait, plural_object_name)
+- select_list_view(driver, wait, plural_object_name, list_view)
+- select_record_from_list_view(driver, wait, object_name, record_name)
+- select_sub_tab(driver, wait, tab_name, tab_active_value)
+- get_field_value(driver, wait, object_name, field_name) -> str
+- screenshot_complete(driver)
 
-- Every interaction must use:
-    wait.until(EC.element_to_be_clickable((By.XPATH, "value"))).click()
-    OR
-    wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "value"))).click()
-    OR
-    wait.until(EC.element_to_be_clickable((By.ID, "value"))).click()
-
-- Never call driver.find_element directly for clickable elements.
-- Always wait before clicking.
-
-Salesforce Lightning Rules:
-
-- Accounts tab must use:
-    (By.XPATH, "//one-app-nav-bar-item-root[@data-id='Account']//a")
-
-- List View selector button contains title:
-    "Select a List View: Accounts"
-
-- After opening List View selector, select option by visible text.
-
-- Records inside tables must use:
-    //table//a[normalize-space()='value']
-
-- Do NOT generate absolute XPath.
-- Do NOT use positional indexes like /div[2]/div[1].
-- Prefer stable attributes like data-id.
+Note on plural object names:
+- For list views, use the plural label shown in Salesforce (example: "Accounts").
 
 Gherkin:
 {gherkin}
@@ -100,5 +79,14 @@ def _call_ollama(prompt: str) -> str:
 
 
 def generate_flow(gherkin_text: str) -> str:
-    prompt = PROMPT_TEMPLATE.format(gherkin=gherkin_text)
+    library_readme = _load_library_readme()
+    if library_readme:
+        prompt = (
+            PROMPT_TEMPLATE.format(gherkin=gherkin_text)
+            + "\n\nLibrary Reference:\n"
+            + library_readme
+            + "\n"
+        )
+    else:
+        prompt = PROMPT_TEMPLATE.format(gherkin=gherkin_text)
     return _call_ollama(prompt)

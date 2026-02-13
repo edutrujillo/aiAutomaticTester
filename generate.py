@@ -5,7 +5,18 @@ FEATURES_DIR = "features"
 GENERATED_DIR = "generated"
 
 
-TEMPLATE_HEADER = """from runner.driver_template import run_test
+TEMPLATE_HEADER = """import os
+from runner.driver_template import run_test
+from runner.sf_lib import (
+    get_field_value,
+    screenshot_complete,
+    select_list_view,
+    select_main_tab,
+    select_record_from_list_view,
+    select_sub_tab,
+    wait_for_main_page,
+    wait_for_object_record_list,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
@@ -15,7 +26,29 @@ def flow(driver, wait):
 TEMPLATE_FOOTER = """
 
 if __name__ == '__main__':
-    run_test(flow)
+    try:
+        os.environ["FEATURE_NAME"] = os.path.splitext(os.path.basename(__file__))[0]
+        success = run_test(flow)
+        result_dir = os.path.join("results", os.environ["FEATURE_NAME"])
+        result_path = os.path.join(result_dir, f"{os.environ['FEATURE_NAME']}.result")
+        os.makedirs(result_dir, exist_ok=True)
+        if success:
+            with open(result_path, "w") as f:
+                f.write("PASS\\n")
+            print("TEST RESULT: PASS")
+            raise SystemExit(0)
+        with open(result_path, "w") as f:
+            f.write("FAIL\\n")
+        print("TEST RESULT: FAIL")
+        raise SystemExit(1)
+    except Exception as e:
+        result_dir = os.path.join("results", os.environ["FEATURE_NAME"])
+        result_path = os.path.join(result_dir, f"{os.environ['FEATURE_NAME']}.result")
+        os.makedirs(result_dir, exist_ok=True)
+        with open(result_path, "w") as f:
+            f.write("FAIL\\n")
+        print(f"Unhandled error: {e}")
+        print("TEST RESULT: FAIL")
 """
 
 

@@ -2,7 +2,7 @@ from selenium import webdriver
 from selenium.webdriver.support.ui import WebDriverWait
 from dotenv import load_dotenv
 import os
-import sys
+import subprocess
 
 def create_driver():
     load_dotenv("env/.env")
@@ -15,21 +15,30 @@ def create_driver():
     options.add_experimental_option("prefs", prefs)
 
     driver = webdriver.Chrome(options=options)
-    driver.get(os.getenv("LOGIN_URL"))
+    org_name = os.getenv("ORG_NAME")
+    output = subprocess.check_output(
+        ["sf", "org", "open", "--target-org", org_name, "--url-only"],
+        text=True,
+    ).strip()
+    login_url = output.split()[-1]
+    driver.get(login_url)
 
     return driver
 
 def run_test(flow_function):
     driver = create_driver()
     wait = WebDriverWait(driver, 30)
+    feature_name = os.getenv("FEATURE_NAME") or "feature"
+    os.makedirs(os.path.join("results", feature_name, "screenshots"), exist_ok=True)
 
     try:
-        print('at run_test')
         flow_function(driver, wait)
-        driver.save_screenshot("results/screenshots/success.png")
         driver.quit()
-        sys.exit(0)
+        return True
     except Exception as e:
-        driver.save_screenshot("results/screenshots/failure.png")
+        driver.save_screenshot(
+            os.path.join("results", feature_name, "screenshots", "failure.png")
+        )
         driver.quit()
-        sys.exit(1)
+        print(f"Test error: {e}")
+        return False
