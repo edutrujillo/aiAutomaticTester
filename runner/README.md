@@ -39,3 +39,9 @@ Functions (from `runner/sf_lib.py`):
 - `navigate_to_app(driver, wait, app_name)`
   Navigates directly to a Lightning app by name. For `Custom_Sales`, it opens
   `/lightning/app/06mKc000000MeYVIA0`.
+
+- `create_new_opportunity(driver, wait)`
+  Creates a new Opportunity using the standard modal flow and saves it.
+
+- `close_won_current_opportunity(driver, wait)`
+  Sets the current Opportunity stage to "Closed Won" via the Path UI and saves.

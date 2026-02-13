@@ -8,3 +8,4 @@ results/
 __pycache__/
 *.pyc
 generated/basic_copy.py
+createopportunity.py

@@ -29,8 +29,14 @@ Rules:
   wait_for_main_page(driver, wait)
 - Map each step "I take a full page screenshot" to one line:
   screenshot_complete(driver)
-- Map "Navego a la aplicacion Custom_Sales" to:
+- Only generate actions that are explicitly present in the Gherkin.
+- Do NOT invent extra steps (especially Opportunity creation/close) unless the step text mentions it.
+- Map "browse to the app Custom_Sales" to:
   navigate_to_app(driver, wait, "Custom_Sales")
+- Map "I create a new opportunity" to:
+  create_new_opportunity(driver, wait)
+- Map "I close won the current opportunity" to:
+  close_won_current_opportunity(driver, wait)
 
 Available functions and signatures:
 - wait_for_main_page(driver, wait)
@@ -42,6 +48,8 @@ Available functions and signatures:
 - select_sub_tab(driver, wait, tab_name, tab_active_value)
 - get_field_value(driver, wait, object_name, field_name) -> str
 - screenshot_complete(driver)
+- create_new_opportunity(driver, wait)
+- close_won_current_opportunity(driver, wait)
 
 Note on plural object names:
 - For list views, use the plural label shown in Salesforce (example: "Accounts").

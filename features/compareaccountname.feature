@@ -4,7 +4,7 @@ Scenario: Locate an account and confirm details
   Given Given browse to the app Custom_Sales
   And I am already in Salesforce
   And the main page is fully loaded
-  When I go to the Accounts area
+  When I click to the Accounts main tab
   And I open the list for Accounts
   And I take a full page screenshot
   And the plural object name is "Accounts"

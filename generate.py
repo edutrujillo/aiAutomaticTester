@@ -8,6 +8,8 @@ GENERATED_DIR = "generated"
 TEMPLATE_HEADER = """import os
 from runner.driver_template import run_test
 from runner.sf_lib import (
+    close_won_current_opportunity,
+    create_new_opportunity,
     get_field_value,
     navigate_to_app,
     screenshot_complete,

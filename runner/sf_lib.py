@@ -1,8 +1,12 @@
 import os
+import random
+import string
+from datetime import datetime
 from urllib.parse import urlparse
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import Select
 
 
 def wait_for_main_page(driver, wait):
@@ -123,3 +127,104 @@ def navigate_to_app(driver, wait, app_name: str):
         parsed = urlparse(current)
         base = f"{parsed.scheme}://{parsed.netloc}"
         driver.get(base + "/lightning/app/06mKc000000MeYVIA0")
+
+
+def create_new_opportunity(driver, wait):
+    new_button = wait.until(
+        EC.element_to_be_clickable(
+            (
+                By.XPATH,
+                "//li[@data-target-selection-name='sfdc:StandardButton.Opportunity.New']//a",
+            )
+        )
+    )
+    driver.execute_script("arguments[0].click();", new_button)
+
+    wait.until(
+        EC.presence_of_element_located((By.XPATH, "//h2[contains(text(),'New Opportunity')]"))
+    )
+
+    today = datetime.today().strftime("%m/%d/%Y")
+
+    close_date_input = wait.until(
+        EC.presence_of_element_located((By.XPATH, "//input[@name='CloseDate']"))
+    )
+    close_date_input.clear()
+    close_date_input.send_keys(today)
+
+    random_suffix = "".join(
+        random.choices(string.ascii_lowercase + string.digits, k=5)
+    )
+    opportunity_name = f"test-{random_suffix}"
+
+    name_input = wait.until(
+        EC.presence_of_element_located((By.XPATH, "//input[@name='Name']"))
+    )
+    name_input.clear()
+    name_input.send_keys(opportunity_name)
+
+    stage_button = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//button[@aria-label='Stage']"))
+    )
+    stage_button.click()
+
+    prospecting_option = wait.until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//lightning-base-combobox-item//span[text()='Prospecting']")
+        )
+    )
+    prospecting_option.click()
+
+    save_button = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//button[@name='SaveEdit']"))
+    )
+    driver.execute_script("arguments[0].click();", save_button)
+
+    wait.until(
+        EC.invisibility_of_element_located(
+            (By.XPATH, "//div[contains(@class,'modal-container')]")
+        )
+    )
+
+    wait.until(
+        EC.presence_of_element_located(
+            (By.XPATH, "//span[contains(@class,'slds-path__title')]")
+        )
+    )
+
+
+def close_won_current_opportunity(driver, wait):
+    closed_path = wait.until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//span[contains(@class,'slds-path__title') and text()='Closed']")
+        )
+    )
+    driver.execute_script("arguments[0].click();", closed_path)
+
+    select_closed_stage = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//span[text()='Select Closed Stage']"))
+    )
+    driver.execute_script("arguments[0].click();", select_closed_stage)
+
+    wait.until(
+        EC.presence_of_element_located((By.XPATH, "//select[contains(@class,'select')]"))
+    )
+
+    dropdown = wait.until(
+        EC.presence_of_element_located((By.XPATH, "//select[contains(@class,'select')]"))
+    )
+    Select(dropdown).select_by_visible_text("Closed Won")
+
+    save_button = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//span[text()='Save']/ancestor::button"))
+    )
+    driver.execute_script("arguments[0].click();", save_button)
+
+    wait.until(
+        EC.presence_of_element_located(
+            (
+                By.XPATH,
+                "//span[contains(@class,'slds-path__stage-name') and text()='Closed Won']",
+            )
+        )
+    )
