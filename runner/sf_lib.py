@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -49,11 +50,18 @@ def select_list_view(driver, wait, plural_object_name: str, list_view: str):
 
 
 def select_record_from_list_view(driver, wait, object_name: str, record_name: str):
+    record = wait.until(
+        EC.presence_of_element_located(
+            (By.XPATH, "//table//a[normalize-space()='" + record_name + "']")
+        )
+    )
+    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", record)
     wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//table//a[normalize-space()='" + record_name + "']")
         )
-    ).click()
+    )
+    driver.execute_script("arguments[0].click();", record)
     wait.until(lambda d: "/lightning/r/" + object_name + "/" in d.current_url)
     wait.until(EC.presence_of_element_located((By.XPATH, "//h1//slot")))
 
@@ -106,3 +114,12 @@ def screenshot_complete(driver):
     safe_name = feature_name.replace(" ", "_")
     driver.save_screenshot(_screenshot_path(safe_name, _SCREENSHOT_INDEX))
     _SCREENSHOT_INDEX += 1
+
+
+def navigate_to_app(driver, wait, app_name: str):
+    if app_name == "Custom_Sales":
+        wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
+        current = driver.current_url
+        parsed = urlparse(current)
+        base = f"{parsed.scheme}://{parsed.netloc}"
+        driver.get(base + "/lightning/app/06mKc000000MeYVIA0")

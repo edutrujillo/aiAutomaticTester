@@ -29,9 +29,12 @@ Rules:
   wait_for_main_page(driver, wait)
 - Map each step "I take a full page screenshot" to one line:
   screenshot_complete(driver)
+- Map "Navego a la aplicacion Custom_Sales" to:
+  navigate_to_app(driver, wait, "Custom_Sales")
 
 Available functions and signatures:
 - wait_for_main_page(driver, wait)
+- navigate_to_app(driver, wait, app_name)
 - select_main_tab(driver, wait, tab_name)
 - wait_for_object_record_list(driver, wait, plural_object_name)
 - select_list_view(driver, wait, plural_object_name, list_view)

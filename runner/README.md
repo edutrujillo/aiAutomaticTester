@@ -35,3 +35,7 @@ Functions (from `runner/sf_lib.py`):
 - `screenshot_complete(driver)`
   Saves a full-page screenshot to `results/screenshots/` using the feature name
   as a prefix and an auto-incremented suffix starting at 0.
+
+- `navigate_to_app(driver, wait, app_name)`
+  Navigates directly to a Lightning app by name. For `Custom_Sales`, it opens
+  `/lightning/app/06mKc000000MeYVIA0`.

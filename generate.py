@@ -9,6 +9,7 @@ TEMPLATE_HEADER = """import os
 from runner.driver_template import run_test
 from runner.sf_lib import (
     get_field_value,
+    navigate_to_app,
     screenshot_complete,
     select_list_view,
     select_main_tab,

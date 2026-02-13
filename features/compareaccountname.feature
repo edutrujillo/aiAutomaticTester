@@ -1,7 +1,8 @@
 Feature: Navigate and Validate Accounts
 
 Scenario: Locate an account and confirm details
-  Given I am already in Salesforce
+  Given Given browse to the app Custom_Sales
+  And I am already in Salesforce
   And the main page is fully loaded
   When I go to the Accounts area
   And I open the list for Accounts
