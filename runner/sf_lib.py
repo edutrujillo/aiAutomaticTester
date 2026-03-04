@@ -71,10 +71,19 @@ def select_record_from_list_view(driver, wait, object_name: str, record_name: st
 
 
 def select_sub_tab(driver, wait, tab_name: str, tab_active_value: str):
-    details_tab = wait.until(
-        EC.presence_of_element_located((By.XPATH, "//a[@data-label='" + tab_name + "']"))
+    wait.until(
+        EC.presence_of_element_located(
+            (By.XPATH, f"//li[@data-label='{tab_name}']")
+        )
     )
-    driver.execute_script("arguments[0].click();", details_tab)
+    # Reintentar click varias veces (Lightning re-render protection)
+    for _ in range(5):
+        try:
+            tab = driver.find_element(By.XPATH, f"//a[@data-label='{tab_name}' and @role='tab']")
+            driver.execute_script("arguments[0].click();", tab)
+            break
+        except StaleElementReferenceException:
+            time.sleep(0.5)
     wait.until(
         EC.presence_of_element_located(
             (
@@ -226,5 +235,42 @@ def close_won_current_opportunity(driver, wait):
                 By.XPATH,
                 "//span[contains(@class,'slds-path__stage-name') and text()='Closed Won']",
             )
+        )
+    )
+
+
+def wait_for_modal(driver, wait):
+    try:
+        wait.until(
+            EC.invisibility_of_element_located(
+                (By.XPATH, "//div[contains(@class,'toastContainer')]")
+            )
+        )
+    except TimeoutException:
+        pass
+    try:
+        wait.until(
+            EC.invisibility_of_element_located(
+                (By.XPATH, "//div[contains(@class,'modal-container')]")
+            )
+        )
+    except TimeoutException:
+        pass  
+    try:
+        wait.until(
+            EC.invisibility_of_element_located(
+                (By.XPATH, "//lightning-spinner")
+            )
+        )
+    except TimeoutException:
+        pass
+    wait.until(
+        EC.visibility_of_element_located(
+            (By.XPATH, "//h1")
+        )
+    )
+    wait.until(
+        EC.presence_of_element_located(
+            (By.XPATH, "//span[contains(@class,'slds-path__title')]")
         )
     )

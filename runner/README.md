@@ -45,3 +45,6 @@ Functions (from `runner/sf_lib.py`):
 
 - `close_won_current_opportunity(driver, wait)`
   Sets the current Opportunity stage to "Closed Won" via the Path UI and saves.
+
+- `wait_for_modal(driver, wait)`
+  Waits for the Lightning modal container to disappear.

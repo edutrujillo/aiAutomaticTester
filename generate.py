@@ -19,6 +19,7 @@ from runner.sf_lib import (
     select_sub_tab,
     wait_for_main_page,
     wait_for_object_record_list,
+    wait_for_modal,
 )
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC

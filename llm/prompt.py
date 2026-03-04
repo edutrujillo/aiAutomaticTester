@@ -37,6 +37,12 @@ Rules:
   create_new_opportunity(driver, wait)
 - Map "I close won the current opportunity" to:
   close_won_current_opportunity(driver, wait)
+- Map "I wait for the modal to close" to:
+  wait_for_modal(driver, wait)
+- Map "I should open the sub tab \"Details\" with active value \"detailTab\"" to:
+  select_sub_tab(driver, wait, "Details", "detailTab")
+- Map "the field \"Stage\" for object \"Opportunity\" should equal \"Closed Won\"" to:
+  assert get_field_value(driver, wait, "Opportunity", "StageName") == "ClosedWon"
 
 Available functions and signatures:
 - wait_for_main_page(driver, wait)
@@ -50,6 +56,7 @@ Available functions and signatures:
 - screenshot_complete(driver)
 - create_new_opportunity(driver, wait)
 - close_won_current_opportunity(driver, wait)
+- wait_for_modal(driver, wait)
 
 Note on plural object names:
 - For list views, use the plural label shown in Salesforce (example: "Accounts").
